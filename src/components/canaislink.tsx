@@ -1,0 +1,71 @@
+/**
+ * 📺 CANAIS LINK - RedFlix
+ * Todos os canais brasileiros com logos e links m3u8 reais
+ */
+
+export interface CanalData {
+  nome: string;
+  logo: string;
+  link: string;
+}
+
+export const CANAIS_BRASILEIROS: CanalData[] = [
+  { nome: 'Cultura', logo: 'http://api.cdnapp.fun:80/images/9563345ec7cd63944d9900e9c091e661.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/1.m3u8' },
+  { nome: 'RedeTV!', logo: 'http://api.cdnapp.fun:80/images/0cb21e2d7c03d3fceb868d1a1eeb0ea5.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/2.m3u8' },
+  { nome: 'Band SP HD', logo: 'http://api.cdnapp.fun:80/images/0c0fdf1d9fabeb1bd3e468f6ceeafcc6.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/3.m3u8' },
+  { nome: 'Band BA', logo: 'http://api.cdnapp.fun:80/images/0c0fdf1d9fabeb1bd3e468f6ceeafcc6.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/4.m3u8' },
+  { nome: 'Band MG', logo: 'http://api.cdnapp.fun:80/images/0c0fdf1d9fabeb1bd3e468f6ceeafcc6.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/5.m3u8' },
+  { nome: 'Band PR', logo: 'http://api.cdnapp.fun:80/images/0c0fdf1d9fabeb1bd3e468f6ceeafcc6.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/6.m3u8' },
+  { nome: 'Band RJ', logo: 'http://api.cdnapp.fun:80/images/0c0fdf1d9fabeb1bd3e468f6ceeafcc6.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/7.m3u8' },
+  { nome: 'BAND RS', logo: 'http://api.cdnapp.fun:80/images/0c0fdf1d9fabeb1bd3e468f6ceeafcc6.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/8.m3u8' },
+  { nome: 'Band News HD', logo: 'http://api.cdnapp.fun:80/images/9f9e24e0e239a089bf51e279bf1f1d8b.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/9.m3u8' },
+  { nome: 'Record News HD', logo: 'http://api.cdnapp.fun:80/images/38a68fe3d9fc96249f5033b352ad0e23.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/10.m3u8' },
+  { nome: 'Band Sports HD', logo: 'http://api.cdnapp.fun:80/images/122ccf217f196c48635c1aa648a5953b.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/11.m3u8' },
+  { nome: 'Record SP HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/12.m3u8' },
+  { nome: 'Record RJ HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/13.m3u8' },
+  { nome: 'Record RS HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/14.m3u8' },
+  { nome: 'Record BA HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/15.m3u8' },
+  { nome: 'Record DF HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/16.m3u8' },
+  { nome: 'Record GO HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/17.m3u8' },
+  { nome: 'Record MG HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/18.m3u8' },
+  { nome: 'Record PA HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/19.m3u8' },
+  { nome: 'Record SP Campinas', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/20.m3u8' },
+  { nome: 'Record PR HD', logo: 'http://api.cdnapp.fun:80/images/ad82afc305b7456ccfc0c5e882e2c479.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/21.m3u8' },
+  { nome: 'SBT SP 4K', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/22.m3u8' },
+  { nome: 'SBT SP HD', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/23.m3u8' },
+  { nome: 'SBT RJ HD', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/24.m3u8' },
+  { nome: 'SBT RS HD', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/25.m3u8' },
+  { nome: 'SBT BA HD', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/26.m3u8' },
+  { nome: 'SBT CE JANGADEIRO', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/27.m3u8' },
+  { nome: 'SBT PA TV Guajara', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/28.m3u8' },
+  { nome: 'SBT PI', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/29.m3u8' },
+  { nome: 'SBT PR', logo: 'http://api.cdnapp.fun:80/images/b1e983d082e93e5a31d089e8db99f8bd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/30.m3u8' },
+  { nome: 'Globo RS Porto Alegre 4K', logo: 'http://api.cdnapp.fun:80/images/afd57e8b054d7b1517e8bbe99a19f1bc.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/31.m3u8' },
+  { nome: 'Globo SP Capital 4K', logo: 'http://api.cdnapp.fun:80/images/eb2f19351af9fe1276eb337b9d40063d.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/33.m3u8' },
+  { nome: 'Globo SP Capital HD', logo: 'http://api.cdnapp.fun:80/images/eb2f19351af9fe1276eb337b9d40063d.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/34.m3u8' },
+  { nome: 'ESPN 1 4K', logo: 'http://api.cdnapp.fun:80/images/e6e050c3bd8a18d931080c2bbb6bc9e9.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/94.m3u8' },
+  { nome: 'ESPN 1 HD', logo: 'http://api.cdnapp.fun:80/images/e6e050c3bd8a18d931080c2bbb6bc9e9.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/95.m3u8' },
+  { nome: 'ESPN 2 HD', logo: 'http://api.cdnapp.fun:80/images/e552701dde430a6520a2c80ef59a4cbb.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/96.m3u8' },
+  { nome: 'ESPN 3 HD', logo: 'http://api.cdnapp.fun:80/images/3857295cf1ced64f1b7081f72965758b.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/97.m3u8' },
+  { nome: 'ESPN 4 4K', logo: 'http://api.cdnapp.fun:80/images/7e6aa85fb669a2275b25cfdcc1fd9ef8.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/98.m3u8' },
+  { nome: 'ESPN 4 HD', logo: 'http://api.cdnapp.fun:80/images/7e6aa85fb669a2275b25cfdcc1fd9ef8.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/99.m3u8' },
+  { nome: 'ESPN 5 HD', logo: 'http://api.cdnapp.fun:80/images/888b299937f2be1ea921b5d4ec12c16a.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/100.m3u8' },
+  { nome: 'SporTV 1 4K', logo: 'http://api.cdnapp.fun:80/images/827448d224d3dff5e00c588de090f1b7.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/101.m3u8' },
+  { nome: 'SporTV 1 HD', logo: 'http://api.cdnapp.fun:80/images/827448d224d3dff5e00c588de090f1b7.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/102.m3u8' },
+  { nome: 'SporTV 2 HD', logo: 'http://api.cdnapp.fun:80/images/50478ffb95c658b27988cc289b743e71.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/103.m3u8' },
+  { nome: 'SporTV 3 HD', logo: 'http://api.cdnapp.fun:80/images/0ff7041db590d9c44038289306015487.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/104.m3u8' },
+  { nome: 'Premiere Clubes 4K', logo: 'http://api.cdnapp.fun:80/images/453debc2d6dc008b7c893abed2d0b0e2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/105.m3u8' },
+  { nome: 'Premiere Clubes HD', logo: 'http://api.cdnapp.fun:80/images/453debc2d6dc008b7c893abed2d0b0e2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/106.m3u8' },
+  { nome: 'Premiere 2 4K', logo: 'http://api.cdnapp.fun:80/images/453debc2d6dc008b7c893abed2d0b0e2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/107.m3u8' },
+  { nome: 'Premiere 2 HD', logo: 'http://api.cdnapp.fun:80/images/453debc2d6dc008b7c893abed2d0b0e2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/108.m3u8' },
+  { nome: 'Premiere 3 4K', logo: 'http://api.cdnapp.fun:80/images/453debc2d6dc008b7c893abed2d0b0e2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/109.m3u8' },
+  { nome: 'Premiere 3 HD', logo: 'http://api.cdnapp.fun:80/images/453debc2d6dc008b7c893abed2d0b0e2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/110.m3u8' },
+  { nome: 'HBO HD', logo: 'http://api.cdnapp.fun:80/images/1fea778a66cf4957b55062ff892325cd.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/300.m3u8' },
+  { nome: 'HBO 2 HD', logo: 'http://api.cdnapp.fun:80/images/26281ea8f7ed04721788f189a30e5d7a.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/301.m3u8' },
+  { nome: 'HBO Family HD', logo: 'http://api.cdnapp.fun:80/images/560f97e96ae0d27d373ec8bd7460e6c1.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/302.m3u8' },
+  { nome: 'Telecine Action HD', logo: 'http://api.cdnapp.fun:80/images/e8e962bb8dd9a3707ebe99d91b36870b.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/183.m3u8' },
+  { nome: 'Telecine Premium HD', logo: 'http://api.cdnapp.fun:80/images/096a021387bfce6cbf28090ca51a8d00.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/187.m3u8' },
+  { nome: 'Cartoon Network HD', logo: 'http://api.cdnapp.fun:80/images/61f608be98fd5522b96d095ece9997b2.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/153.m3u8' },
+  { nome: 'Discovery Kids HD', logo: 'http://api.cdnapp.fun:80/images/98d3b8d6e8749b53653a01795b472724.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/155.m3u8' },
+  { nome: 'Nickelodeon HD', logo: 'http://api.cdnapp.fun:80/images/17eec573f104e9093bde59cb07ed8b96.png', link: 'http://api.cdnapp.fun:80/new_app/Q24Wb98eYc/159.m3u8' },
+];
