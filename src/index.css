@@ -2566,6 +2566,10 @@
     }
   }
 
+  .border-green-500 {
+    border-color: var(--color-green-500);
+  }
+
   .border-green-500\/30 {
     border-color: color-mix(in srgb, oklch(.723 .219 149.579) 30%, transparent);
   }
@@ -7219,6 +7223,12 @@
   @media (hover: hover) {
     .hover\:bg-green-100:hover {
       background-color: var(--color-green-100);
+    }
+  }
+
+  @media (hover: hover) {
+    .hover\:bg-green-600:hover {
+      background-color: var(--color-green-600);
     }
   }
 

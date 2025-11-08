@@ -31,16 +31,15 @@ const Clock = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-const Play = ({ className = "", fill = "none" }: { className?: string; fill?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+const Check = ({ className = "" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12"></polyline>
   </svg>
 );
 
-const Volume2 = ({ className = "" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+const Play = ({ className = "", fill = "none" }: { className?: string; fill?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="5 3 19 12 5 21 5 3"></polygon>
   </svg>
 );
 
@@ -49,15 +48,17 @@ interface MovieCardProps {
   onClick?: () => void;
   onLike?: () => void;
   onWatchLater?: () => void;
+  onMarkAsWatched?: () => void;
 }
 
-export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardProps) {
+export function MovieCard({ movie, onClick, onLike, onWatchLater, onMarkAsWatched }: MovieCardProps) {
   // IMPORTANTE: Hooks devem vir ANTES de qualquer return condicional
   const [isHovered, setIsHovered] = useState(false);
   const [logoPath, setLogoPath] = useState<string | null>(null);
   const [genres, setGenres] = useState<string[]>([]);
   const [ageRating, setAgeRating] = useState<string>('');
   const [episodes, setEpisodes] = useState<number>(0);
+  const [isWatched, setIsWatched] = useState(false);
 
   // ✅ Hook Supabase - Sincroniza lista do usuário (comentado temporariamente)
   // Descomentar quando quiser usar a integração com Supabase
@@ -118,6 +119,9 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
   // const isInList = has(movie.id); // Comentado - descomentar quando usar useListBinding
   const isInList = false; // Valor padrão temporário (integração Supabase desativada)
 
+  // Verificar se tem URL real
+  const hasRealUrl = movie.url && movie.url.trim() !== '';
+
   return (
     <div
       className="relative group cursor-pointer touch-manipulation"
@@ -145,6 +149,11 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
                 alt={`${title} logo`}
                 className="w-full h-auto max-h-6 md:max-h-12 object-contain drop-shadow-lg"
               />
+            </div>
+          )}
+          {hasRealUrl && (
+            <div className="absolute bottom-2 right-2 px-2 py-1 bg-green-600 text-white text-xs font-bold rounded">
+              Disponível no RedFlix
             </div>
           )}
         </div>
@@ -181,14 +190,16 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
                 <h3 className="text-white text-xl font-bold mb-4 line-clamp-2">{title}</h3>
               )}
 
-              {/* Botões de ação com Supabase integrado */}
+              {/* Botões de ação */}
               <div className="flex items-center gap-2 mb-4">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onClick?.();
                   }}
-                  className="bg-white hover:bg-gray-200 text-black px-6 py-2 rounded-full flex items-center gap-2 font-bold"
+                  className="bg-white hover:bg-gray-200 text-black px-6 py-2 rounded-full flex items-center gap-2 font-bold transition-all"
+                  disabled={!hasRealUrl}
+                  title={hasRealUrl ? 'Assistir agora' : 'Link não disponível'}
                 >
                   <Play className="w-5 h-5" fill="currentColor" />
                   <span>Assistir</span>
@@ -220,7 +231,8 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
                     e.stopPropagation();
                     onLike?.();
                   }}
-                  className="w-9 h-9 rounded-full border-2 border-gray-400 hover:border-white bg-[#2a2a2a] flex items-center justify-center transition-all"
+                  className="w-9 h-9 rounded-full border-2 border-gray-400 hover:border-white bg-[#2a2a2a] hover:bg-[#3a3a3a] flex items-center justify-center transition-all"
+                  title="Gostei"
                 >
                   <ThumbsUp className="w-5 h-5 text-white" />
                 </button>
@@ -230,7 +242,8 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
                     e.stopPropagation();
                     onWatchLater?.();
                   }}
-                  className="w-9 h-9 rounded-full border-2 border-gray-400 hover:border-white bg-[#2a2a2a] flex items-center justify-center transition-all"
+                  className="w-9 h-9 rounded-full border-2 border-gray-400 hover:border-white bg-[#2a2a2a] hover:bg-[#3a3a3a] flex items-center justify-center transition-all"
+                  title="Assistir mais tarde"
                 >
                   <Clock className="w-5 h-5 text-white" />
                 </button>
@@ -238,9 +251,26 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
+                    setIsWatched(!isWatched);
+                    onMarkAsWatched?.();
+                  }}
+                  className={`w-9 h-9 rounded-full border-2 flex items-center justify-center transition-all ${
+                    isWatched
+                      ? 'border-green-500 bg-green-500 hover:bg-green-600'
+                      : 'border-gray-400 hover:border-white bg-[#2a2a2a] hover:bg-[#3a3a3a]'
+                  }`}
+                  title={isWatched ? 'Marcar como não assistido' : 'Marcar como assistido'}
+                >
+                  <Check className={`w-5 h-5 ${isWatched ? 'text-white' : 'text-white'}`} />
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
                     onClick?.();
                   }}
-                  className="w-9 h-9 rounded-full border-2 border-gray-400 hover:border-white bg-[#2a2a2a] flex items-center justify-center transition-all ml-auto"
+                  className="w-9 h-9 rounded-full border-2 border-gray-400 hover:border-white bg-[#2a2a2a] hover:bg-[#3a3a3a] flex items-center justify-center transition-all ml-auto"
+                  title="Mais informações"
                 >
                   <ChevronDown className="w-5 h-5 text-white" />
                 </button>
@@ -256,17 +286,23 @@ export function MovieCard({ movie, onClick, onLike, onWatchLater }: MovieCardPro
               </div>
 
               {genres.length > 0 && (
-                <div className="flex items-center gap-2 text-sm text-white mb-3">
-                  {genres.map((genre, idx) => (
+                <div className="flex items-center gap-2 text-sm text-white mb-3 flex-wrap">
+                  {genres.slice(0, 3).map((genre, idx) => (
                     <span key={genre}>
                       {genre}
-                      {idx < genres.length - 1 && <span className="mx-1.5 text-gray-500">•</span>}
+                      {idx < Math.min(genres.length, 3) - 1 && <span className="mx-1.5 text-gray-500">•</span>}
                     </span>
                   ))}
                 </div>
               )}
 
               {movie.overview && <p className="text-gray-400 text-sm mb-3 line-clamp-3">{movie.overview}</p>}
+
+              {hasRealUrl && (
+                <p className="text-green-500 text-xs font-bold mb-2">
+                  {title} - Disponível no RedFlix
+                </p>
+              )}
 
               {mediaType === 'tv' && episodes > 0 && (
                 <p className="text-gray-400 text-xs mb-2">{episodes} episódio{episodes > 1 ? 's' : ''}</p>

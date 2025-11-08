@@ -3,6 +3,7 @@ import { Movie } from '../utils/tmdb';
 import { CategoryBanner } from './CategoryBanner';
 import { MovieCard } from './MovieCard';
 import { motion } from 'motion/react';
+import { useSupabaseFilmes, useSupabasePopular } from '../utils/useSupabaseContent';
 
 // Icons inline to avoid lucide-react dependency
 const ChevronDownIcon = ({ className = "", size = 24 }: { className?: string; size?: number }) => (
@@ -54,11 +55,15 @@ export function MoviesPage({
 }: MoviesPageProps) {
   const [selectedGenre, setSelectedGenre] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showGenreDropdown, setShowGenreDropdown] = useState(false);
   const [featuredMovie, setFeaturedMovie] = useState<Movie | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // 🔥 DADOS DO SUPABASE (Tentativa - com fallback automático)
+  const supabaseFilmes = useSupabaseFilmes(200);
+  const supabasePopular = useSupabasePopular('filme', 100);
 
   const genres = [
     { id: 'all', name: 'Todos os gêneros' },
@@ -83,44 +88,92 @@ export function MoviesPage({
     { id: '37', name: 'Faroeste' },
   ];
 
-  // Buscar filmes por gênero
+  // 🎬 CARREGAR E FILTRAR FILMES (SUPABASE + TMDB FALLBACK)
   useEffect(() => {
-    const fetchMovies = async () => {
-      setLoading(true);
+    const loadMovies = async () => {
       try {
-        let url = '';
+        setLoading(true);
+        console.log('🎬 [MoviesPage] Carregando filmes...');
         
-        if (selectedGenre === 'all') {
-          // Buscar filmes populares
-          url = `https://api.themoviedb.org/3/movie/popular?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&page=1`;
-        } else {
-          // Buscar filmes por gênero
-          url = `https://api.themoviedb.org/3/discover/movie?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&with_genres=${selectedGenre}&sort_by=popularity.desc&page=1`;
+        let filmesData: Movie[] = [];
+        
+        // 1. VERIFICAR SUPABASE (apenas se já carregou)
+        const supabaseReady = !supabaseFilmes.loading && !supabasePopular.loading;
+        
+        if (supabaseReady) {
+          if (selectedGenre === 'all') {
+            // Usar filmes populares do Supabase
+            if (supabasePopular.movies && supabasePopular.movies.length > 0) {
+              console.log(`✅ [MoviesPage] ${supabasePopular.movies.length} filmes populares do Supabase`);
+              filmesData = supabasePopular.movies;
+            } else if (supabaseFilmes.movies && supabaseFilmes.movies.length > 0) {
+              console.log(`✅ [MoviesPage] ${supabaseFilmes.movies.length} filmes do Supabase`);
+              filmesData = supabaseFilmes.movies;
+            }
+          } else {
+            // Filtrar por gênero
+            const genreId = parseInt(selectedGenre);
+            if (supabaseFilmes.movies && supabaseFilmes.movies.length > 0) {
+              filmesData = supabaseFilmes.movies.filter((m: Movie) => 
+                m.genre_ids && m.genre_ids.includes(genreId)
+              );
+              console.log(`✅ [MoviesPage] ${filmesData.length} filmes do gênero ${selectedGenre}`);
+            }
+          }
         }
-
-        const response = await fetch(url);
-        const data = await response.json();
         
-        if (data.results) {
-          const moviesWithType = data.results.map((movie: any) => ({
-            ...movie,
-            media_type: 'movie'
-          }));
-          setMovies(moviesWithType);
+        // 2. FALLBACK PARA TMDB se Supabase vazio ou ainda carregando
+        if (filmesData.length === 0) {
+          console.log('⚠️ [MoviesPage] Usando TMDB...');
           
-          // Set first movie with backdrop as featured
-          const movieWithBackdrop = moviesWithType.find((m: Movie) => m.backdrop_path);
-          setFeaturedMovie(movieWithBackdrop || moviesWithType[0] || null);
+          let url = '';
+          if (selectedGenre === 'all') {
+            url = `https://api.themoviedb.org/3/movie/popular?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&page=1`;
+          } else {
+            url = `https://api.themoviedb.org/3/discover/movie?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&with_genres=${selectedGenre}&sort_by=popularity.desc&page=1`;
+          }
+
+          const response = await fetch(url);
+          const data = await response.json();
+          
+          if (data.results) {
+            filmesData = data.results.map((movie: any) => ({
+              ...movie,
+              media_type: 'movie'
+            }));
+            console.log(`✅ [MoviesPage] ${filmesData.length} filmes do TMDB`);
+          }
         }
+        
+        // 3. FILTRAR APENAS CONTEÚDO COM URL REAL
+        const filmesComUrl = filmesData.filter((m: Movie) => {
+          // Verificar se tem URL válida
+          const hasUrl = m.url && m.url.trim() !== '';
+          if (hasUrl) {
+            console.log(`✅ Filme com URL: ${m.title}`);
+          }
+          return hasUrl;
+        });
+        
+        console.log(`🔍 [MoviesPage] Filtrados: ${filmesComUrl.length} de ${filmesData.length} filmes com URL válida`);
+        
+        // 4. ATUALIZAR ESTADO
+        setMovies(filmesComUrl);
+        
+        // Set first movie with backdrop as featured
+        const movieWithBackdrop = filmesComUrl.find((m: Movie) => m.backdrop_path);
+        setFeaturedMovie(movieWithBackdrop || filmesComUrl[0] || null);
+        
+        console.log(`🎉 [MoviesPage] Total de ${filmesData.length} filmes carregados`);
       } catch (error) {
-        console.error('Error fetching movies:', error);
+        console.error('❌ [MoviesPage] Erro ao carregar filmes:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchMovies();
-  }, [selectedGenre]);
+    loadMovies();
+  }, [selectedGenre, supabaseFilmes.loading, supabaseFilmes.movies, supabasePopular.loading, supabasePopular.movies]);
 
   const selectedGenreName = genres.find(g => g.id === selectedGenre)?.name || 'Todos os gêneros';
 

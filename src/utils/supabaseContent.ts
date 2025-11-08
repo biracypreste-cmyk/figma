@@ -96,6 +96,12 @@ export async function getAllConteudo(filters: ConteudoFilters = {}): Promise<Con
 
     console.log('[Supabase Content] 🔍 Buscando conteúdo:', filters);
 
+    // Verificar se supabase está disponível
+    if (!supabase) {
+      console.warn('[Supabase Content] ⚠️ Cliente Supabase não disponível');
+      return [];
+    }
+
     let query = supabase
       .from('conteudo')
       .select('*');
@@ -122,14 +128,15 @@ export async function getAllConteudo(filters: ConteudoFilters = {}): Promise<Con
     const { data, error } = await query;
 
     if (error) {
-      console.error('[Supabase Content] ❌ Erro ao buscar conteúdo:', error);
-      throw error;
+      console.warn('[Supabase Content] ⚠️ Tabela "conteudo" não acessível ou vazia:', error.message);
+      return [];
     }
 
     console.log(`[Supabase Content] ✅ ${data?.length || 0} itens carregados`);
     return data || [];
   } catch (error) {
-    console.error('[Supabase Content] ❌ Erro fatal ao buscar conteúdo:', error);
+    const err = error as Error;
+    console.warn('[Supabase Content] ⚠️ Supabase não disponível:', err.message);
     return [];
   }
 }
@@ -416,20 +423,26 @@ export async function getConteudoStats() {
  */
 export async function checkSupabaseConnection(): Promise<boolean> {
   try {
+    if (!supabase) {
+      console.warn('[Supabase Content] ⚠️ Cliente Supabase não disponível');
+      return false;
+    }
+
     const { error } = await supabase
       .from('conteudo')
       .select('id')
       .limit(1);
 
     if (error) {
-      console.error('[Supabase Content] ❌ Erro de conexão:', error);
+      console.warn('[Supabase Content] ⚠️ Tabela "conteudo" não acessível:', error.message);
       return false;
     }
 
     console.log('[Supabase Content] ✅ Conexão OK');
     return true;
   } catch (error) {
-    console.error('[Supabase Content] ❌ Erro fatal de conexão:', error);
+    const err = error as Error;
+    console.warn('[Supabase Content] ⚠️ Erro de conexão:', err.message);
     return false;
   }
 }

@@ -3,6 +3,7 @@ import { Movie } from '../utils/tmdb';
 import { CategoryBanner } from './CategoryBanner';
 import { MovieCard } from './MovieCard';
 import { motion } from 'motion/react';
+import { useSupabaseSeries, useSupabasePopular } from '../utils/useSupabaseContent';
 
 // Icons inline to avoid lucide-react dependency
 const ChevronDownIcon = ({ className = "", size = 24 }: { className?: string; size?: number }) => (
@@ -54,11 +55,15 @@ export function SeriesPage({
 }: SeriesPageProps) {
   const [selectedGenre, setSelectedGenre] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [series, setSeries] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showGenreDropdown, setShowGenreDropdown] = useState(false);
   const [featuredSeries, setFeaturedSeries] = useState<Movie | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [series, setSeries] = useState<Movie[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // 🔥 DADOS DO SUPABASE (Tentativa - com fallback automático)
+  const supabaseSeries = useSupabaseSeries(200);
+  const supabasePopular = useSupabasePopular('serie', 100);
 
   const genres = [
     { id: 'all', name: 'Todos os gêneros' },
@@ -80,85 +85,132 @@ export function SeriesPage({
     { id: '37', name: 'Faroeste' },
   ];
 
-  // Buscar séries por gênero
+  // 📺 CARREGAR E FILTRAR SÉRIES (SUPABASE + M3U + TMDB FALLBACK)
   useEffect(() => {
-    const fetchSeries = async () => {
-      setLoading(true);
+    const loadSeries = async () => {
       try {
-        console.log('📺 Carregando séries do M3U...');
+        setLoading(true);
+        console.log('📺 [SeriesPage] Carregando séries...');
         
-        // TENTAR M3U PRIMEIRO
-        const { loadM3USeries } = await import('../utils/m3uContentLoader');
-        const seriesM3U = await loadM3USeries();
+        let seriesData: Movie[] = [];
         
-        if (seriesM3U && seriesM3U.length > 0) {
-          console.log(`✅ ${seriesM3U.length} séries carregadas do M3U`);
-          
-          // Converter M3U para formato Movie
-          const seriesConverted = seriesM3U.map((s: any) => ({
-            id: s.id,
-            name: s.name || s.title,
-            title: s.name || s.title,
-            poster_path: s.poster_path || '/placeholder.jpg',
-            backdrop_path: s.backdrop_path || s.poster_path || '/placeholder.jpg',
-            overview: s.overview || '',
-            vote_average: s.vote_average || 7.5,
-            first_air_date: s.release_date || '',
-            genre_ids: s.genre_ids || [],
-            media_type: 'tv' as const,
-          }));
-          
-          // Filtrar por gênero se não for "all"
-          let filtered = seriesConverted;
-          if (selectedGenre !== 'all') {
-            filtered = seriesConverted.filter((s: any) => 
-              s.genre_ids && s.genre_ids.includes(parseInt(selectedGenre))
-            );
+        // 1. VERIFICAR SUPABASE (apenas se já carregou)
+        const supabaseReady = !supabaseSeries.loading && !supabasePopular.loading;
+        
+        if (supabaseReady) {
+          if (selectedGenre === 'all') {
+            // Usar séries populares do Supabase
+            if (supabasePopular.movies && supabasePopular.movies.length > 0) {
+              console.log(`✅ [SeriesPage] ${supabasePopular.movies.length} séries populares do Supabase`);
+              seriesData = supabasePopular.movies;
+            } else if (supabaseSeries.movies && supabaseSeries.movies.length > 0) {
+              console.log(`✅ [SeriesPage] ${supabaseSeries.movies.length} séries do Supabase`);
+              seriesData = supabaseSeries.movies;
+            }
+          } else {
+            // Filtrar por gênero
+            const genreId = parseInt(selectedGenre);
+            if (supabaseSeries.movies && supabaseSeries.movies.length > 0) {
+              seriesData = supabaseSeries.movies.filter((s: Movie) => 
+                s.genre_ids && s.genre_ids.includes(genreId)
+              );
+              console.log(`✅ [SeriesPage] ${seriesData.length} séries do gênero ${selectedGenre}`);
+            }
           }
-          
-          setSeries(filtered);
-          
-          // Set first series with backdrop as featured
-          const seriesWithBackdrop = filtered.find((s: Movie) => s.backdrop_path);
-          setFeaturedSeries(seriesWithBackdrop || filtered[0] || null);
-          
-          setLoading(false);
-          return;
         }
         
-        // FALLBACK PARA TMDB se M3U falhar
-        console.log('⚠️ M3U vazio, usando fallback TMDB...');
-        let url = '';
-        
-        if (selectedGenre === 'all') {
-          url = `https://api.themoviedb.org/3/tv/popular?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&page=1`;
-        } else {
-          url = `https://api.themoviedb.org/3/discover/tv?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&with_genres=${selectedGenre}&sort_by=popularity.desc&page=1`;
+        // 2. TENTAR M3U se Supabase vazio
+        if (seriesData.length === 0) {
+          console.log('⚠️ [SeriesPage] Tentando M3U...');
+          
+          try {
+            const { loadM3USeries } = await import('../utils/m3uContentLoader');
+            const seriesM3U = await loadM3USeries();
+            
+            if (seriesM3U && seriesM3U.length > 0) {
+              console.log(`✅ [SeriesPage] ${seriesM3U.length} séries do M3U`);
+              
+              // Converter M3U para formato Movie
+              const seriesConverted = seriesM3U.map((s: any) => ({
+                id: s.id,
+                name: s.name || s.title,
+                title: s.name || s.title,
+                poster_path: s.poster_path || '/placeholder.jpg',
+                backdrop_path: s.backdrop_path || s.poster_path || '/placeholder.jpg',
+                overview: s.overview || '',
+                vote_average: s.vote_average || 7.5,
+                first_air_date: s.release_date || '',
+                genre_ids: s.genre_ids || [],
+                media_type: 'tv' as const,
+              }));
+              
+              // Filtrar por gênero se não for "all"
+              if (selectedGenre !== 'all') {
+                seriesData = seriesConverted.filter((s: any) => 
+                  s.genre_ids && s.genre_ids.includes(parseInt(selectedGenre))
+                );
+              } else {
+                seriesData = seriesConverted;
+              }
+            }
+          } catch (m3uError) {
+            console.log('⚠️ [SeriesPage] M3U não disponível');
+          }
         }
+        
+        // 3. FALLBACK PARA TMDB se tudo falhar
+        if (seriesData.length === 0) {
+          console.log('⚠️ [SeriesPage] Usando TMDB...');
+          
+          let url = '';
+          if (selectedGenre === 'all') {
+            url = `https://api.themoviedb.org/3/tv/popular?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&page=1`;
+          } else {
+            url = `https://api.themoviedb.org/3/discover/tv?api_key=ddb1bdf6aa91bdf335797853884b0c1d&language=pt-BR&with_genres=${selectedGenre}&sort_by=popularity.desc&page=1`;
+          }
 
-        const response = await fetch(url);
-        const data = await response.json();
-        
-        if (data.results) {
-          const seriesWithType = data.results.map((show: any) => ({
-            ...show,
-            media_type: 'tv',
-            title: show.name
-          }));
-          setSeries(seriesWithType);
+          const response = await fetch(url);
+          const data = await response.json();
           
-          const seriesWithBackdrop = seriesWithType.find((s: Movie) => s.backdrop_path);
-          setFeaturedSeries(seriesWithBackdrop || seriesWithType[0] || null);
+          if (data.results) {
+            seriesData = data.results.map((show: any) => ({
+              ...show,
+              media_type: 'tv',
+              title: show.name
+            }));
+            console.log(`✅ [SeriesPage] ${seriesData.length} séries do TMDB`);
+          }
         }
+        
+        // 4. FILTRAR APENAS CONTEÚDO COM URL REAL
+        const seriesComUrl = seriesData.filter((s: Movie) => {
+          // Verificar se tem URL válida
+          const hasUrl = s.url && s.url.trim() !== '';
+          if (hasUrl) {
+            console.log(`✅ Série com URL: ${s.title || s.name}`);
+          }
+          return hasUrl;
+        });
+        
+        console.log(`🔍 [SeriesPage] Filtradas: ${seriesComUrl.length} de ${seriesData.length} séries com URL válida`);
+        
+        // 5. ATUALIZAR ESTADO
+        setSeries(seriesComUrl);
+        
+        // Set first series with backdrop as featured
+        const seriesWithBackdrop = seriesComUrl.find((s: Movie) => s.backdrop_path);
+        setFeaturedSeries(seriesWithBackdrop || seriesComUrl[0] || null);
+        
+        console.log(`🎉 [SeriesPage] Total de ${seriesData.length} séries carregadas`);
       } catch (error) {
-        console.error('❌ Error fetching series:', error);
+        console.error('❌ [SeriesPage] Erro ao carregar séries:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchSeries();
-  }, [selectedGenre]);
+    loadSeries();
+  }, [selectedGenre, supabaseSeries.loading, supabaseSeries.movies, supabasePopular.loading, supabasePopular.movies]);
 
   const selectedGenreName = genres.find(g => g.id === selectedGenre)?.name || 'Todos os gêneros';
 
