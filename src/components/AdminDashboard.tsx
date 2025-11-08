@@ -92,7 +92,7 @@ import { ContentManagement } from './admin/ContentManagement';
 import { Analytics } from './admin/Analytics';
 import { SupportPanel } from './admin/SupportPanel';
 import { SystemSettings } from './admin/SystemSettings';
-import GitHubSyncPanel from './GitHubSyncPanel';
+// GitHubSyncPanel removido - GitHub desconectado
 
 interface AdminDashboardProps {
   onClose?: () => void;
@@ -108,8 +108,7 @@ type AdminSection =
   | 'notifications'
   | 'advertising'
   | 'settings'
-  | 'branding'
-  | 'github';
+  | 'branding';
 
 export function AdminDashboard({ onClose }: AdminDashboardProps) {
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
@@ -120,7 +119,6 @@ export function AdminDashboard({ onClose }: AdminDashboardProps) {
     { id: 'financial', label: 'Financeiro', icon: DollarSign },
     { id: 'content', label: 'Conteúdo', icon: Video },
     { id: 'analytics', label: 'Estatísticas', icon: TrendingUp },
-    { id: 'github', label: 'GitHub Sync', icon: Github },
     { id: 'support', label: 'Suporte', icon: Bell },
     { id: 'advertising', label: 'Publicidade', icon: Megaphone },
     { id: 'settings', label: 'Sistema', icon: Settings },
@@ -139,8 +137,6 @@ export function AdminDashboard({ onClose }: AdminDashboardProps) {
         return <ContentManagement />;
       case 'analytics':
         return <Analytics />;
-      case 'github':
-        return <GitHubSyncPanel />;
       case 'support':
         return <SupportPanel />;
       case 'settings':
